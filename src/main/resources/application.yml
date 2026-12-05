@@ -1,0 +1,34 @@
+
+server:
+  port: 8088
+spring:
+  ai:
+    ollama:
+      base-url: http://localhost:11434
+      chat:
+        model: qwen2.5-coder:3b
+        options:
+          temperature: 0.2
+          num-ctx: 4096
+          num-predict: 1024
+      embedding:
+        model: bge-m3
+        keep-alive: 30s
+      init:
+        pull-model-strategy: never
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always
+
+logging:
+  level:
+    com.localagent: INFO
+
+base:
+  api: api/v1
