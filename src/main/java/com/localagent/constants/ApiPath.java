@@ -9,4 +9,10 @@ public class ApiPath {
 
     public final static String TEST = "/test";
     public final static String MODELS = "/ai/models";
+
+    public  final static String COMPLETIONS = "/chat/completions";
+
+    public final static String GETWAY = "/getway";
+    public final static String MODEL = "/models";
+
 }

@@ -4,7 +4,9 @@ import com.localagent.dto.ChatResponse;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import lombok.experimental.NonFinal;
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 
@@ -13,6 +15,11 @@ import reactor.core.publisher.Flux;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class ChatService {
     ChatClient chatClient;
+
+    @NonFinal
+    @Value("${spring.ai.ollama.chat.model}")
+    String chatModel;
+
 
     public ChatResponse chat(String message){
         String result = chatClient.prompt()
@@ -26,8 +33,7 @@ public class ChatService {
                 .call()
                 .content();
 
-        String model = "qwen2.5-coder:3b";
-        return new ChatResponse(result, model);
+        return new ChatResponse(result, chatModel);
     }
 
     public Flux<String> stream(String message){

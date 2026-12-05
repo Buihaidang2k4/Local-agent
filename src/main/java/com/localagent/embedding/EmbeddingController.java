@@ -6,6 +6,8 @@ import com.localagent.dto.EmbeddingResult;
 import lombok.AllArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import lombok.experimental.NonFinal;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -20,17 +22,20 @@ import java.util.List;
 public class EmbeddingController {
     EmbeddingService embeddingService;
 
+    @NonFinal
+    @Value("${spring.ai.ollama.embedding.model}")
+    String embeddingModel;
+
     @PostMapping(value = ApiPath.EMBEDDING)
     public EmbeddingResult embed(
             @RequestBody EmbeddingRequest request) {
 
         List<Double> vector =
                 embeddingService.embed(request.getText());
-        String model = "bge-m3";
         return new EmbeddingResult(
                 vector,
                 vector.size(),
-                model
+                embeddingModel
         );
     }
 

@@ -2,6 +2,11 @@
 server:
   port: 8088
 spring:
+  config:
+    import: optional:file:.env[.properties]
+  mvc:
+    async:
+      request-timeout: 5m
   ai:
     ollama:
       base-url: http://localhost:11434
@@ -16,6 +21,13 @@ spring:
         keep-alive: 30s
       init:
         pull-model-strategy: never
+
+agent:
+  gateway:
+    api-key: ${AGENT_API_KEY}
+    ollama-base-url: http://localhost:11434
+    public-model: local-coding-agent
+    upstream-model: qwen2.5-coder:3b
 
 management:
   endpoints:
@@ -32,3 +44,10 @@ logging:
 
 base:
   api: api/v1
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    try-it-out-enabled: true
