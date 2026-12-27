@@ -1,0 +1,5 @@
+# Model cho phần chat: qwen3.5:4b với ngữ cảnh 8192 token.
+# Tạo (chạy một lần trên mỗi máy):
+#   ollama create qwen3.5-agent -f ollama/Modelfile.chat
+FROM qwen3.5:4b
+PARAMETER num_ctx 8192

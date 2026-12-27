@@ -1,0 +1,13 @@
+# Chỉ ghi phần khác mặc định. Khóa bí mật lấy từ biến môi trường SEARXNG_SECRET, không ghi ở đây.
+use_default_settings: true
+
+server:
+  # Chỉ app trên máy này gọi nên không cần giới hạn tần suất
+  limiter: false
+  image_proxy: false
+
+search:
+  formats:
+    - html
+    # App đọc kết quả ở dạng JSON
+    - json
