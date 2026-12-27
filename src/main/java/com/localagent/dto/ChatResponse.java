@@ -12,4 +12,5 @@ import lombok.Setter;
 public class ChatResponse {
     String message;
     String model;
+    String conversationId;
 }

@@ -1,0 +1,5 @@
+# Model cho Local Coding Agent: giong qwen2.5-coder:3b nhung ngu canh 8192 token.
+# Tao (chay mot lan tren moi may):
+#   ollama create qwen2.5-coder-agent -f ollama/Modelfile
+FROM qwen2.5-coder:3b
+PARAMETER num_ctx 8192

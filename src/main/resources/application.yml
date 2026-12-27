@@ -1,21 +1,45 @@
 
 server:
   port: 8088
+  tomcat:
+    # Để tệp quá lớn nhận được lỗi 413 thay vì bị ngắt kết nối
+    max-swallow-size: 50MB
 spring:
   config:
     import: optional:file:.env[.properties]
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/local_agent}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: update
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 21MB
   mvc:
+    # Trả lý do lỗi (trường "detail") để giao diện hiển thị
+    problemdetails:
+      enabled: true
     async:
       request-timeout: 5m
   ai:
+    session:
+      repository:
+        jdbc:
+          initialize-schema: always
     ollama:
       base-url: http://localhost:11434
       chat:
-        model: qwen2.5-coder:3b
-        options:
-          temperature: 0.2
-          num-ctx: 4096
-          num-predict: 1024
+        model: qwen3.5-agent
+        temperature: 0.3
+        num-ctx: 8192
+        num-predict: 1536
+        # Tắt chế độ suy nghĩ: trên máy yếu nó rất chậm và ăn hết num-predict
+        think: false
+        keep-alive: 10m
       embedding:
         model: bge-m3
         keep-alive: 30s
@@ -27,7 +51,36 @@ agent:
     api-key: ${AGENT_API_KEY}
     ollama-base-url: http://localhost:11434
     public-model: local-coding-agent
-    upstream-model: qwen2.5-coder:3b
+    upstream-model: qwen2.5-coder-agent
+  files:
+    # Số ký tự nội dung tệp tối đa gửi cho model mỗi câu hỏi, chỉnh theo num-ctx
+    context-chars: 6000
+    # Số ký tự tối đa giữ lại từ một tệp
+    max-chars: 100000
+    # Ngôn ngữ OCR cho ảnh, PDF scan. Chỉ có tác dụng khi máy đã cài Tesseract
+    ocr-language: vie+eng
+  knowledge:
+    # Số ký tự trích từ kho tài liệu dùng chung tối đa cho mỗi câu hỏi
+    context-chars: 2500
+    # Độ giống tối thiểu (cosine của bge-m3) để một đoạn được đưa vào
+    min-score: 0.48
+  history:
+    # Lịch sử chat (ước tính theo token) vượt mức trigger thì được cắt còn khoảng keep
+    trigger-tokens: 3000
+    keep-tokens: 1500
+  memory:
+    # Số ký tự trí nhớ dài hạn tối đa gửi cho model mỗi câu hỏi
+    context-chars: 1500
+  tools:
+    # Chỉ bật khi model gọi công cụ đúng chuẩn. qwen2.5-coder:3b thì không: nó in JSON ra câu trả lời
+    enabled: true
+    # Địa chỉ SearXNG tự host (bật format json). Để trống thì không có tìm kiếm web.
+    # Chạy trước: docker compose -f searxng/docker-compose.yml up -d
+    searxng-url: ${SEARXNG_URL:http://127.0.0.1:8888}
+    # Thư mục mã nguồn cho model đọc (chỉ đọc). Để trống thì không cho đọc.
+    # Lưu ý: API chat chưa có xác thực, ai gọi được API đều hỏi được nội dung trong thư mục này.
+    # Đang bật tìm web thì cân nhắc: trang web lạ có thể xúi model đưa nội dung mã vào từ khóa tìm kiếm
+    code-root:
 
 management:
   endpoints:
